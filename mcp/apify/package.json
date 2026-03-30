@@ -1,0 +1,10 @@
+{
+  "name": "competitive-intel-apify-mcp",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "index.js",
+  "dependencies": {
+    "apify-client": "^2.22.3",
+    "nodemailer": "^8.0.4"
+  }
+}

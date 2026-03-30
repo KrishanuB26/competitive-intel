@@ -1,0 +1,51 @@
+{
+  "name": "competitive-intel",
+  "version": "0.1.0",
+  "description": "Claude Code plugin for competitive intelligence research",
+  "type": "module",
+  "keywords": ["claude-code", "plugin", "competitive-intelligence", "apify"],
+  "scripts": {
+    "postinstall": "cd mcp/apify && npm install"
+  },
+  "claude": {
+    "type": "plugin",
+    "skills": ["skills/competitive-analysis.md"],
+    "agents": [
+      "agents/linkedin-researcher.md",
+      "agents/news-scanner.md",
+      "agents/brief-writer.md"
+    ],
+    "commands": ["commands/run-intel.md"],
+    "mcp": {
+      "servers": {
+        "apify": {
+          "entry": "mcp/apify/index.js"
+        }
+      }
+    },
+    "userConfig": {
+      "apify_token": {
+        "type": "string",
+        "description": "Apify API token for scraping tools",
+        "secret": true,
+        "required": true
+      },
+      "serp_api_key": {
+        "type": "string",
+        "description": "SerpAPI key for Google search results",
+        "secret": true,
+        "required": false
+      },
+      "competitor_list": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "List of competitor names or domains to track",
+        "required": true,
+        "example": ["acmecorp.com", "rivalsaas.io"]
+      }
+    }
+  },
+  "dependencies": {
+    "apify-client": "^2.9.3"
+  }
+}

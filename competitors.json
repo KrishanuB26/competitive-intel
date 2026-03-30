@@ -1,0 +1,14 @@
+{
+  "competitors": [
+    {
+      "name": "Salesforce",
+      "domain": "salesforce.com",
+      "linkedin": "https://www.linkedin.com/company/salesforce"
+    },
+    {
+      "name": "HubSpot",
+      "domain": "hubspot.com",
+      "linkedin": "https://www.linkedin.com/company/hubspot"
+    }
+  ]
+}

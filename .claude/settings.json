@@ -1,0 +1,36 @@
+{
+  "mcpServers": {
+    "apify": {
+      "command": "node",
+      "args": ["mcp/apify/index.js"],
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "APIFY_TOKEN": "${APIFY_TOKEN}",
+        "SERP_API_KEY": "${SERP_API_KEY}",
+        "GMAIL_USER": "${GMAIL_USER}",
+        "GMAIL_APP_PASSWORD": "${GMAIL_APP_PASSWORD}"
+      }
+    }
+  },
+  "userConfigSchema": {
+    "apify_token": {
+      "type": "string",
+      "description": "Apify API token — get one at https://apify.com",
+      "secret": true,
+      "required": true
+    },
+    "serp_api_key": {
+      "type": "string",
+      "description": "SerpAPI key for higher-quality Google search — get one at https://serpapi.com",
+      "secret": true,
+      "required": false
+    },
+    "competitor_list": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Competitor names or domains to track in every /run-intel cycle",
+      "required": true,
+      "example": ["acmecorp.com", "rivalapp.io", "Competitor Inc"]
+    }
+  }
+}
