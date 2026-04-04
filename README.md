@@ -1,4 +1,6 @@
-# competitive-intel
+# Competitive-intel plugin
+
+<iframe width="560" height="315" src="https://youtu.be/VnSNdXJfnLg" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
 
 A Claude Code plugin that runs a weekly competitive intelligence pipeline — scrapes LinkedIn posts, scans news and sitemaps, writes a structured brief, and emails it to you every Monday morning.
 
