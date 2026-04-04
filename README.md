@@ -4,6 +4,14 @@ A Claude Code plugin that runs a weekly competitive intelligence pipeline — sc
 
 Built with [Claude Code](https://claude.ai/code), [Apify](https://apify.com), and Gmail.
 
+## Install
+
+```bash
+claude plugin add github:KrishanuB26/competitive-intel
+```
+
+Then follow the [configuration steps](#configuration) below to add your API keys and competitors.
+
 ---
 
 ## What it does
@@ -191,11 +199,18 @@ The brief is saved to `output/brief-YYYY-MM-DD-to-YYYY-MM-DD.md` and emailed wit
 
 ## Sharing with your team
 
-1. Push your `competitors.json` with your actual competitors
-2. Share the repo — teammates clone it and follow the setup steps above with their own API keys
-3. Each person sets up their own cron job to receive the weekly email
+Anyone with Claude Code can install it with one command:
 
-Or nominate one person to run it and forward the email to the team.
+```bash
+claude plugin add github:KrishanuB26/competitive-intel
+```
+
+Then each person:
+1. Sets their own API keys (Apify + Gmail)
+2. Edits `competitors.json` with their companies
+3. Runs `/run-intel` or sets up the weekly cron
+
+Or nominate one person to run it and forward the weekly email to the team.
 
 ---
 
