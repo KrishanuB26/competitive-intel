@@ -144,22 +144,22 @@ const TOOLS = {
 async function callTool(name, args) {
   switch (name) {
     case "linkedin_posts": {
-      // Actor: apify/linkedin-post-search-scraper
-      // Input schema: https://apify.com/apify/linkedin-post-search-scraper/input-schema
-      const run = await client.actor("apify/linkedin-post-search-scraper").call(
+      // Actor: harvestapi/linkedin-company-posts (no cookies required)
+      // Input: companyUrls (array of LinkedIn company page URLs), maxPosts
+      const run = await client.actor("harvestapi/linkedin-company-posts").call(
         {
-          searchQueries: [args.query],
-          maxResults: args.max_posts ?? 20,
+          companyUrls: [args.query],
+          maxPosts: args.max_posts ?? 20,
         },
         { waitSecs: 120 }
       );
       const { items } = await client.dataset(run.defaultDatasetId).listItems();
       return items.map((p) => ({
-        text: p.text ?? p.commentary ?? "",
-        date: p.postedAt ?? p.publishedAt ?? p.date ?? null,
-        likes: p.numLikes ?? p.likesCount ?? p.likes ?? 0,
-        url: p.postUrl ?? p.url ?? null,
-        author: p.authorName ?? p.author?.name ?? null,
+        text: p.content ?? "",
+        date: p.postedAt?.date ?? p.postedAt ?? null,
+        likes: p.engagement?.numLikes ?? p.reactions?.length ?? 0,
+        url: p.linkedinUrl ?? null,
+        author: p.author?.name ?? null,
       }));
     }
 
