@@ -293,15 +293,125 @@ async function callTool(name, args) {
       if (!gmailUser || !gmailPass) {
         throw new Error("GMAIL_USER and GMAIL_APP_PASSWORD must be set in environment.");
       }
+
+      function markdownToHtml(md) {
+        const lines = md.split("\n");
+        let html = "";
+        let inUl = false;
+        let inOl = false;
+
+        const closeList = () => {
+          if (inUl) { html += "</ul>"; inUl = false; }
+          if (inOl) { html += "</ol>"; inOl = false; }
+        };
+
+        const inline = (t) => t
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+          .replace(/\*(.+?)\*/g, "<em>$1</em>")
+          .replace(/`(.+?)`/g, '<code style="background:#f0f0f0;padding:2px 5px;border-radius:3px;font-size:12px">$1</code>')
+          .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '<a href="$2" style="color:#2563eb;text-decoration:none">$1</a>')
+          .replace(/(^|[\s])(https?:\/\/[^\s<]+)/g, '$1<a href="$2" style="color:#2563eb;text-decoration:none">$2</a>');
+
+        for (const raw of lines) {
+          const line = raw.trimEnd();
+
+          if (/^# /.test(line)) {
+            closeList();
+            html += `<h1 style="font-size:22px;font-weight:700;color:#111827;margin:0 0 4px 0;padding-bottom:12px;border-bottom:2px solid #2563eb">${inline(line.slice(2))}</h1>`;
+          } else if (/^## /.test(line)) {
+            closeList();
+            html += `<h2 style="font-size:13px;font-weight:700;color:#2563eb;text-transform:uppercase;letter-spacing:0.08em;margin:28px 0 10px 0">${inline(line.slice(3))}</h2>`;
+          } else if (/^### /.test(line)) {
+            closeList();
+            html += `<h3 style="font-size:15px;font-weight:600;color:#111827;margin:18px 0 6px 0">${inline(line.slice(4))}</h3>`;
+          } else if (/^---$/.test(line)) {
+            closeList();
+            html += `<hr style="border:none;border-top:1px solid #e5e7eb;margin:20px 0">`;
+          } else if (/^> /.test(line)) {
+            closeList();
+            html += `<blockquote style="margin:12px 0;padding:10px 16px;background:#eff6ff;border-left:4px solid #2563eb;border-radius:0 6px 6px 0;color:#374151;font-style:italic">${inline(line.slice(2))}</blockquote>`;
+          } else if (/^- \[ \] /.test(line)) {
+            if (!inUl) { html += `<ul style="list-style:none;padding:0;margin:8px 0">`; inUl = true; }
+            html += `<li style="margin:6px 0;padding:6px 10px;background:#f9fafb;border-radius:5px">☐ ${inline(line.slice(6))}</li>`;
+          } else if (/^- /.test(line)) {
+            if (!inUl) { html += `<ul style="margin:8px 0 8px 20px;padding:0">`; inUl = true; }
+            html += `<li style="margin:5px 0;color:#374151">${inline(line.slice(2))}</li>`;
+          } else if (/^\d+\. /.test(line)) {
+            if (!inOl) { html += `<ol style="margin:8px 0 8px 20px;padding:0">`; inOl = true; }
+            html += `<li style="margin:5px 0;color:#374151">${inline(line.replace(/^\d+\. /, ""))}</li>`;
+          } else if (line.trim() === "") {
+            closeList();
+          } else {
+            closeList();
+            html += `<p style="margin:8px 0;color:#374151;line-height:1.65">${inline(line)}</p>`;
+          }
+        }
+        closeList();
+        return html;
+      }
+
+      const date = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+      const content = markdownToHtml(args.body);
+
+      const styledHtml = `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#f3f4f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#f3f4f6;padding:32px 16px">
+    <tr><td align="center">
+      <table width="100%" style="max-width:680px;background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.08)">
+
+        <!-- Header -->
+        <tr><td style="background:linear-gradient(135deg,#1e40af 0%,#2563eb 100%);padding:32px 36px">
+          <p style="margin:0 0 4px 0;font-size:11px;font-weight:600;color:rgba(255,255,255,0.65);text-transform:uppercase;letter-spacing:0.1em">Weekly Report</p>
+          <h1 style="margin:0 0 12px 0;font-size:24px;font-weight:700;color:#ffffff;line-height:1.2">${args.subject}</h1>
+          <table cellpadding="0" cellspacing="0"><tr>
+            <td style="background:rgba(255,255,255,0.15);border-radius:20px;padding:4px 12px;margin-right:8px">
+              <span style="font-size:12px;color:rgba(255,255,255,0.9)">📅 ${date}</span>
+            </td>
+            <td width="8"></td>
+            <td style="background:rgba(255,255,255,0.15);border-radius:20px;padding:4px 12px">
+              <span style="font-size:12px;color:rgba(255,255,255,0.9)">🤖 competitive-intel plugin</span>
+            </td>
+          </tr></table>
+        </td></tr>
+
+        <!-- Body -->
+        <tr><td style="padding:32px 36px">
+          ${content}
+        </td></tr>
+
+        <!-- Footer -->
+        <tr><td style="background:#f9fafb;border-top:1px solid #e5e7eb;padding:20px 36px">
+          <table width="100%" cellpadding="0" cellspacing="0"><tr>
+            <td>
+              <p style="margin:0;font-size:12px;color:#9ca3af">Sent automatically every Monday 9am IST</p>
+              <p style="margin:4px 0 0 0;font-size:12px;color:#9ca3af">
+                <a href="https://github.com/KrishanuB26/competitive-intel" style="color:#2563eb;text-decoration:none">github.com/KrishanuB26/competitive-intel</a>
+              </p>
+            </td>
+            <td align="right">
+              <span style="font-size:20px">📊</span>
+            </td>
+          </tr></table>
+        </td></tr>
+
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+
       const transporter = nodemailer.createTransport({
         service: "gmail",
         auth: { user: gmailUser, pass: gmailPass },
       });
       await transporter.sendMail({
-        from: gmailUser,
+        from: `"Competitive Intel" <${gmailUser}>`,
         to: args.to ?? gmailUser,
         subject: args.subject,
-        html: args.body,
+        html: styledHtml,
       });
       return { sent: true, to: args.to ?? gmailUser };
     }
