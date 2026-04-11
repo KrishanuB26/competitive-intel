@@ -18,7 +18,16 @@ echo "=== Intel run started: $(date) ===" >> "$LOG_FILE" 2>&1
 
 cd "$PROJECT_DIR" && \
   "$CLAUDE_BIN" -p --dangerously-skip-permissions \
-  "Run the full competitive intelligence pipeline: read competitors.json, run the linkedin-researcher agent for each competitor (last 7 days, max 20 posts, use the linkedin URL from competitors.json as the query), run the news-scanner agent for each competitor (time_range: week, use check_sitemap then crawl_website on recent URLs), pass all results to brief-writer to produce a Markdown brief, then send the brief via the send_email tool to ${GMAIL_USER}." \
+  "You are running an automated weekly competitive intelligence job. Do the following steps in order and do not stop until all are complete:
+
+1. Read the file competitors.json in the current directory to get the competitor list.
+2. For each competitor, call the linkedin-researcher agent with their linkedin URL and max_posts 20 for the last 7 days.
+3. For each competitor, call the news-scanner agent with time_range week using check_sitemap and crawl_website.
+4. Pass all outputs to the brief-writer agent to produce a full Markdown brief.
+5. Call the send_email tool to email the brief to ${GMAIL_USER} with subject 'Competitive Intel Brief - $(date +%Y-%m-%d)'.
+6. Print 'DONE' when complete.
+
+This is an automated run. Do not ask any questions. Use all defaults. Complete all steps." \
   1>> "$LOG_FILE" 2>> "$LOG_FILE"
 
 EXIT_CODE=$?
